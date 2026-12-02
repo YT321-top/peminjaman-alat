@@ -21,10 +21,13 @@ class Alat extends Model
         'id_kategori',
         'nama_alat',
         'jumlah_tersedia',
+        'stok_total',
+        'kondisi',
     ];
 
     protected $casts = [
         'jumlah_tersedia' => 'integer',
+        'stok_total' => 'integer',
     ];
 
     public function kategori(): BelongsTo

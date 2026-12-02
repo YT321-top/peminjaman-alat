@@ -279,4 +279,81 @@
             {{ $peminjamans->links() }}
         </div>
     @endif
+
+    {{-- Laporan PSAS: Alat Paling Banyak Menimbulkan Denda & Utilization Rate Tiap Alat --}}
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        <section class="lp-panel-lg bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#E5E7EB]">
+                <h2 class="text-sm font-bold text-[#1F2937]">Alat Paling Banyak Menimbulkan Denda</h2>
+                <p class="text-xs text-[#6B7280] mt-0.5">Sumber: view <code class="text-[11px] bg-[#F3F4F6] px-1 rounded">v_laporan_denda_per_alat</code></p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-[#F7F7F8] border-b border-[#E5E7EB] text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                            <th class="px-4 py-2.5">Rank</th>
+                            <th class="px-4 py-2.5">Nama Alat</th>
+                            <th class="px-4 py-2.5 text-right">Kasus Telat</th>
+                            <th class="px-4 py-2.5 text-right">Total Denda</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#E5E7EB] text-xs">
+                        @forelse ($dendaPerAlat as $row)
+                            <tr class="lp-tr-row">
+                                <td class="px-4 py-2.5 font-bold text-[#E53935]">#{{ $row->peringkat }}</td>
+                                <td class="px-4 py-2.5">
+                                    <span class="font-semibold text-[#1F2937] block">{{ $row->nama_alat }}</span>
+                                    <span class="text-[11px] text-[#6B7280]">{{ $row->nama_kategori }}</span>
+                                </td>
+                                <td class="px-4 py-2.5 text-right tabular-nums text-[#4B5563]">{{ number_format((int) $row->jumlah_transaksi_terlambat) }} trx</td>
+                                <td class="px-4 py-2.5 text-right font-semibold tabular-nums text-[#DC2626]">
+                                    Rp {{ number_format((int) $row->total_denda_transaksi, 0, ',', '.') }}
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="px-4 py-6 text-center text-xs text-[#6B7280]">Belum ada transaksi berdenda.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="lp-panel-lg bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#E5E7EB]">
+                <h2 class="text-sm font-bold text-[#1F2937]">Utilization Rate Tiap Alat (30 Hari)</h2>
+                <p class="text-xs text-[#6B7280] mt-0.5">Sumber: view <code class="text-[11px] bg-[#F3F4F6] px-1 rounded">v_utilization_rate_alat</code></p>
+            </div>
+            <div class="overflow-x-auto max-h-96 overflow-y-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="sticky top-0">
+                        <tr class="bg-[#F7F7F8] border-b border-[#E5E7EB] text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                            <th class="px-4 py-2.5">Nama Alat</th>
+                            <th class="px-4 py-2.5 text-right">Stok</th>
+                            <th class="px-4 py-2.5 text-right">Dipinjam</th>
+                            <th class="px-4 py-2.5 text-right">Util. 30H</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#E5E7EB] text-xs">
+                        @forelse ($utilizationAlat as $u)
+                            <tr class="lp-tr-row">
+                                <td class="px-4 py-2.5">
+                                    <span class="font-semibold text-[#1F2937] block">{{ $u->nama_alat }}</span>
+                                    <span class="text-[11px] text-[#6B7280]">{{ $u->nama_kategori }} · {{ $u->frekuensi_pinjam }}x pinjam</span>
+                                </td>
+                                <td class="px-4 py-2.5 text-right tabular-nums text-[#4B5563]">{{ $u->jumlah_tersedia }}/{{ $u->stok_total }}</td>
+                                <td class="px-4 py-2.5 text-right tabular-nums text-[#1F2937]">{{ $u->total_unit_dipinjam }} unit</td>
+                                <td class="px-4 py-2.5 text-right font-bold tabular-nums text-[#1F2937]">{{ number_format((float) $u->utilization_rate_30h_persen, 2, ',', '.') }}%</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="px-4 py-6 text-center text-xs text-[#6B7280]">Belum ada data alat.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
 @endsection

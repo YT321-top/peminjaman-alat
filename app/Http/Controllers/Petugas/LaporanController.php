@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
@@ -42,12 +43,25 @@ class LaporanController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        $dendaPerAlat = DB::table('v_laporan_denda_per_alat')
+            ->where('total_denda_transaksi', '>', 0)
+            ->orderBy('peringkat')
+            ->limit(10)
+            ->get();
+
+        $utilizationAlat = DB::table('v_utilization_rate_alat')
+            ->orderByDesc('utilization_rate_30h_persen')
+            ->orderByDesc('frekuensi_pinjam')
+            ->get();
+
         return view('petugas.laporan.index', [
             'peminjamans' => $peminjamans,
             'summary' => $summary,
             'tanggalMulai' => $filters['tanggal_mulai'],
             'tanggalSelesai' => $filters['tanggal_selesai'],
             'status' => $filters['status'],
+            'dendaPerAlat' => $dendaPerAlat,
+            'utilizationAlat' => $utilizationAlat,
         ]);
     }
 
